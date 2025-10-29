@@ -14,7 +14,11 @@ import { withAxiom } from "next-axiom"
  * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
  * for Docker builds.
  */
-await import("./src/env.js");
+//import { createNextEnv } from "./src/env.js";
+//await createNextEnv();
+(async () => {
+  await import("./src/env.js");
+})();
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -26,7 +30,9 @@ const config = {
     ]
   }
 };
-
+module.exports = {
+  output: "standalone",
+};
 //export default withSerwist(config);
 
 export default withAxiom(config);
