@@ -16,23 +16,26 @@ import { withAxiom } from "next-axiom"
  */
 //import { createNextEnv } from "./src/env.js";
 //await createNextEnv();
-(async () => {
+/*(async () => {*/
   await import("./src/env.js");
-})();
+//})();
 
 /** @type {import("next").NextConfig} */
 const config = {
   images: {
     remotePatterns: [
       {
-        hostname: "i.ytimg.com"
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+        port: '',
+        pathname: '/**',
+        search: '',
       }
     ]
   }
 };
-module.exports = {
+/*module.exports = {
   output: "standalone",
-};
+};*/
 //export default withSerwist(config);
-
 export default withAxiom(config);
