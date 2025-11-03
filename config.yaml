@@ -8,10 +8,9 @@ init: false
 startup: application
 host_network: true
 homeassistant_api: true
+hassio_api: true
 video: true
 audio: false
 ingress: true
 ingress_port: 3000
-ports:
-  3000/tcp: 3000
-  1999/tcp: 1999
+map: ["share:rw"]

@@ -16,12 +16,12 @@ FROM node:lts-slim AS base
 #    xdg-utils
 
 RUN apt-get update -y && \
-    apt-get install -y openssl links
+    apt-get install -y openssl
 
 WORKDIR /app
-#COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
-#COPY prisma ./prisma
-COPY . .
+COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
+COPY prisma .
+#COPY . .
 RUN npm install -g pnpm concurrently
 RUN pnpm install --unsafe-perm
 
@@ -34,7 +34,7 @@ RUN pnpm install --unsafe-perm
 #COPY . .
 #ENV PATH /app/node_modules/.bin:$PATH
 #COPY my-karaoke-party .
-#COPY . .
+COPY . .
 
 #EXPOSE 1999
 #ENV PORT=1999
@@ -71,3 +71,9 @@ RUN chmod a+x /run.sh
 
 #CMD ["node","server.js"]
 CMD [ "/bin/sh","/run.sh" ]
+
+ARG BUILD_VERSION
+LABEL \
+  io.hass.version=${BUILD_VERSION} \
+  io.hass.type="addon" \
+  io.hass.arch="amd64"

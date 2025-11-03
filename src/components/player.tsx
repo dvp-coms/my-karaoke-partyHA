@@ -11,6 +11,7 @@ import { cn } from "~/lib/utils";
 import { Button } from "./ui/ui/button";
 import { MicVocal, SkipForward, Youtube } from "lucide-react";
 import { Spinner } from "./ui/ui/spinner";
+import axios from 'axios'; //DVP add
 
 type Props = {
   joinPartyUrl: string;
@@ -68,7 +69,7 @@ export function Player({
   };
 
   const openYouTubeTab = () => {
-    window.open(
+      window.open(
       `https://www.youtube.com/watch?v=${video.id}#mykaraokeparty`,
       "_blank",
       "fullscreen=yes"
@@ -77,6 +78,36 @@ export function Player({
     if (onPlayerEnd) {
       onPlayerEnd();
     }
+  };
+
+  const [data, setData] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = async () => {
+    //const HA_TOKEN = "Bearer " + env.HA_TOKEN;
+    setLoading(true);
+    setError(null);
+    axios.post('http://192.168.86.55:8123/api/webhook/-ZOFyoQ0TVuKfOghs39CBGkF-',
+      {"content_id": "9Lxm0iSnKNc"
+      },
+      { headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer xyz"
+      }})
+     .then((response) => {
+        setData("ok");
+      })
+     .catch(function (error) {
+       if (error.response + " " + error.stack) {
+        setError(error.message + " " + error.data + " " + error.status + " " + error.headers + " " + error.stack);
+       } else if (error.request) {
+        setError(error.request + " " + error.stack); 
+       } else {
+        setError(error.message + " " + error.stack);
+       }
+      });
+    setLoading(false);
   };
 
   if (showOpenInYouTubeButton) {
@@ -94,7 +125,7 @@ export function Player({
           <h2 className="text-outline scroll-m-20 text-3xl font-bold tracking-tight lg:text-4xl">
             <MicVocal className="mr-2 inline text-primary" size={32} />
             {video.singerName}
-            <MicVocal
+           <MicVocal
               className="ml-2 inline scale-x-[-1] transform text-primary"
               size={32}
             />
@@ -109,11 +140,14 @@ export function Player({
           <Button
             type="button"
             className="w-fit self-center animate-in fade-in zoom-in"
-            onClick={() => openYouTubeTab()}
+            onClick={fetchData} disabled={loading}
           >
-            Play in YouTube
+            {loading ? 'Fetching...' : 'Fetch Data'}
             <Youtube className="ml-2" />
           </Button>
+          {error && <p style={{ color: 'red' }}>Error2: {error}</p>}
+          {data && <p style={{ color: 'blue' }}>Response: {data}</p>}
+
           <div className="mt-2">
             <Button
               className="animate-in fade-in zoom-in"

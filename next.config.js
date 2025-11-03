@@ -34,8 +34,6 @@ const config = {
     ]
   }
 };
-/*module.exports = {
-  output: "standalone",
-};*/
+
 //export default withSerwist(config);
 export default withAxiom(config);
