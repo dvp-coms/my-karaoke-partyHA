@@ -12,6 +12,7 @@ import { Button } from "./ui/ui/button";
 import { MicVocal, SkipForward, Youtube } from "lucide-react";
 import { Spinner } from "./ui/ui/spinner";
 import axios from 'axios'; //DVP add
+import { api } from "~/trpc/react";
 
 type Props = {
   joinPartyUrl: string;
@@ -83,32 +84,34 @@ export function Player({
   const [data, setData] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const {
+    data: castQueryData,
+    isError: castQueryError, 
+    refetch,
+    isLoading: castQueryLoading,
+    isFetched,
+  } = api.cast.castToTV.useQuery(
+    {
+      URL: `${video.id}`,
+    },
+    {
+      enabled: false, // Prevent the query from running automatically
+    }
+  );
 
-  const fetchData = async () => {
-    //const HA_TOKEN = "Bearer " + env.HA_TOKEN;
+  const castToTV = async () => {
     setLoading(true);
     setError(null);
-    axios.post('http://192.168.86.55:8123/api/webhook/-ZOFyoQ0TVuKfOghs39CBGkF-',
-      {"content_id": "9Lxm0iSnKNc"
-      },
-      { headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer xyz"
-      }})
-     .then((response) => {
-        setData("ok");
-      })
-     .catch(function (error) {
-       if (error.response + " " + error.stack) {
-        setError(error.message + " " + error.data + " " + error.status + " " + error.headers + " " + error.stack);
-       } else if (error.request) {
-        setError(error.request + " " + error.stack); 
-       } else {
-        setError(error.message + " " + error.stack);
-       }
-      });
+    
+    await refetch(); // trigger the cast API call
+
+    if (castQueryError) {
+      setError("Error Casting To TV");
+    }else{
+      setData("casted successfully");
+    }
     setLoading(false);
-  };
+  }
 
   if (showOpenInYouTubeButton) {
     return (
@@ -133,21 +136,24 @@ export function Player({
         </div>
 
         <div>
-          <h3 className="mb-2 scroll-m-20 text-2xl font-semibold tracking-tight animate-in fade-in zoom-in">
-            This video cannot be embedded. Click the button to open a new tab in
-            YouTube.
-          </h3>
           <Button
             type="button"
             className="w-fit self-center animate-in fade-in zoom-in"
-            onClick={fetchData} disabled={loading}
+            onClick={castToTV} disabled={loading}
           >
-            {loading ? 'Fetching...' : 'Fetch Data'}
+            {loading ? 'Casting...' : 'Cast to TV'}
             <Youtube className="ml-2" />
           </Button>
-          {error && <p style={{ color: 'red' }}>Error2: {error}</p>}
+          {error && <p style={{ color: 'red' }}>Error: {error}</p>}
           {data && <p style={{ color: 'blue' }}>Response: {data}</p>}
-
+          <Button
+            type="button"
+            className="w-fit self-center animate-in fade-in zoom-in"
+            onClick={openYouTubeTab} disabled={loading}
+          >
+            {loading ? 'Opened Externally' : 'Open in New Window'}
+            <Youtube className="ml-2" />
+          </Button>
           <div className="mt-2">
             <Button
               className="animate-in fade-in zoom-in"

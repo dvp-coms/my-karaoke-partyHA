@@ -1,6 +1,7 @@
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 import { partyRouter } from "./routers/party";
 import { youtubeRouter } from "./routers/youtube";
+import { castRouter } from "./routers/cast";
 
 /**
  * This is the primary router for your server.
@@ -10,6 +11,7 @@ import { youtubeRouter } from "./routers/youtube";
 export const appRouter = createTRPCRouter({
   party: partyRouter,
   youtube: youtubeRouter,
+  cast: castRouter,
 });
 
 // export type definition of API
