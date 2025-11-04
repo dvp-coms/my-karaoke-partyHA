@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useLocalStorage } from "@mantine/hooks";
-import logo from "~/assets/my-karaoke-party-logo.png";
+import { env } from "~/env";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,12 +61,11 @@ export default function JoinScene({ partyHash }: { partyHash?: string }) {
         <div className="hero-content text-center">
           <div className="max-w-xl p-5">
             <Image
-              src={logo}
+              src={env.NEXT_PUBLIC_MY_LOGO}
               width={666}
               height={375}
-              alt="My Karaoke Party logo"
+              alt="Karaoke Party logo"
               priority={true}
-              placeholder="blur"
             />
             <h1 className="text-outline text-4xl font-bold">Join a Party!</h1>
             <p className="py-6">
@@ -130,12 +129,11 @@ export default function JoinScene({ partyHash }: { partyHash?: string }) {
 
       {/* <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 ">
         <Image
-          src={logo}
+          src={env.NEXT_PUBLIC_MY_LOGO}
           width={666}
           height={375}
-          alt="My Karaoke Party logo"
+          alt="Karaoke Party logo"
           priority={true}
-          placeholder="blur"
         />
 
         <h1>Join Party!</h1>

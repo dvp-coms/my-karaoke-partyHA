@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { QrCode } from "./qr-code";
-
-import logo from "~/assets/my-karaoke-party-logo.png";
+import { env } from "~/env";
 import { cn } from "~/lib/utils";
 
 type Props = {
@@ -19,7 +18,9 @@ export function EmptyPlayer({ joinPartyUrl, className }: Props) {
     >
       <div className="flex w-full basis-3/4 items-center justify-center">
         <Image
-          src={logo}
+          src={env.NEXT_PUBLIC_MY_LOGO}
+          width={666}
+          height={375}
           alt="My Karaoke Party"
           priority
           className="mx-auto object-contain duration-1000 animate-in zoom-in-150 spin-in-180 max-h-[40vh]"

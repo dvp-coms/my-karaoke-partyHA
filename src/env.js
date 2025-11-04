@@ -22,7 +22,8 @@ export const env = createEnv({
    */
   client: {
     // NEXT_PUBLIC_CLIENTVAR: z.string(),
-    NEXT_PUBLIC_PARTYKIT_URL: z.string()
+    NEXT_PUBLIC_PARTYKIT_URL: z.string(),
+    NEXT_PUBLIC_MY_LOGO: z.string()
   },
 
   /**
@@ -35,7 +36,8 @@ export const env = createEnv({
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_PARTYKIT_URL: process.env.NEXT_PUBLIC_PARTYKIT_URL,
     // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
-    HA_TOKEN: process.env.HA_TOKEN
+    HA_TOKEN: process.env.HA_TOKEN,
+    NEXT_PUBLIC_MY_LOGO: process.env.NEXT_PUBLIC_MY_LOGO
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

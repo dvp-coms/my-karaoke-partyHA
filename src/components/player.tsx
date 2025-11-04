@@ -9,7 +9,7 @@ import { type VideoInPlaylist } from "party";
 import { decode } from "html-entities";
 import { cn } from "~/lib/utils";
 import { Button } from "./ui/ui/button";
-import { MicVocal, SkipForward, Youtube } from "lucide-react";
+import { MicVocal, SkipForward, Youtube, Cast } from "lucide-react";
 import { Spinner } from "./ui/ui/spinner";
 import axios from 'axios'; //DVP add
 import { api } from "~/trpc/react";
@@ -137,15 +137,17 @@ export function Player({
 
         <div>
           <Button
+            size="lg"
             type="button"
             className="w-fit self-center animate-in fade-in zoom-in"
             onClick={castToTV} disabled={loading}
           >
             {loading ? 'Casting...' : 'Cast to TV'}
-            <Youtube className="ml-2" />
+            <Cast className="ml-2" />
           </Button>
+        </div>
+        <div>
           {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-          {data && <p style={{ color: 'blue' }}>Response: {data}</p>}
           <Button
             type="button"
             className="w-fit self-center animate-in fade-in zoom-in"
