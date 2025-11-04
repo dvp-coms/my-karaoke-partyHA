@@ -127,14 +127,14 @@ export function PartyScene({
             <AccordionTrigger disabled={nextVideos.length < 2}>
               <div className="flex flex-row">
                 <ListMusic className="mr-3" />
-                {nextVideo ? nextVideo.title : "Playlist is empty"}
+                {nextVideo ? nextVideo.title+" ("+nextVideo.singerName+")" : "Playlist is empty"}
               </div>
             </AccordionTrigger>
             <AccordionContent>
               <ul className="divide-y divide-accent-foreground">
                 {nextVideos.slice(1).map((video) => (
                   <li key={video.id} className="p-2 first:pt-0 last:pb-0">
-                    {decode(video.title)}
+                    {decode(video.title)} ({video.singerName})
                   </li>
                 ))}
               </ul>

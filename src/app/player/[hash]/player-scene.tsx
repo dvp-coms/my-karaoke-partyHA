@@ -189,8 +189,13 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
                           <SkipForward />
                         </Button>
                       )}
-
-                      {/* <div>{decode(v.title)}</div> */}
+                      <Button
+                        variant="link"
+                        size="default"
+                        className="absolute left-0 top-0 z-10 hover:bg-gray-400"
+                      >
+                        <p color="white">{v.singerName}</p>
+                      </Button>
                     </div>
                   ))}
                 </div>
