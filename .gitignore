@@ -50,3 +50,5 @@ yarn-error.log*
 
 #local/personalized images
 local*.png
+local*.jpg
+local*.gif

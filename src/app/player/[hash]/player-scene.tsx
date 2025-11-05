@@ -194,7 +194,7 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
                         size="default"
                         className="absolute left-0 top-0 z-10 hover:bg-gray-400"
                       >
-                        <p color="white">{v.singerName}</p>
+                        <p>{v.singerName}</p>
                       </Button>
                     </div>
                   ))}
