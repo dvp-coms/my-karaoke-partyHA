@@ -32,7 +32,11 @@ const config = {
         search: '',
       }
     ]
-  }
+  },
+  allowedDevOrigins: [
+    'homeassistant.local',
+    '192.168.86.55',
+  ]
 };
 
 //export default withSerwist(config);

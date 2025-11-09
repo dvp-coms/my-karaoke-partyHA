@@ -47,8 +47,13 @@ export default function JoinScene({ partyHash }: { partyHash?: string }) {
     console.log(values);
 
     setName(values.name);
+    const inputHash = partyHash || values.partyCode; //if partyHash is null, use user-defined code
 
-    router.push(`/party/${partyHash}`);
+    if (values.name === 'Host' || values.name === 'Admin'){
+      router.push(`/player/${inputHash}`);
+    }else{
+      router.push(`/party/${inputHash}`);
+    }
   }
 
   useEffect(() => {

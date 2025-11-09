@@ -12,13 +12,19 @@ export default async function Home() {
       <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 ">
         <Image
           src={env.NEXT_PUBLIC_MY_LOGO}
-          width={666}
-          height={375}
+          width={300}
+          height={350}
           alt="Karaoke Party logo"
           priority={true}
         />
 
         <CreateParty />
+
+        <div>
+          <Link href="/join" className="hover:underline">
+            Join
+          </Link>
+        </div>
 
         <div>
           <Link href="/terms-of-service" className="hover:underline">

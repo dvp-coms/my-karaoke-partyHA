@@ -9,8 +9,8 @@ startup: application
 host_network: true
 homeassistant_api: true
 hassio_api: true
-video: true
+video: false
 audio: false
 ingress: true
 ingress_port: 3000
-map: ["share:rw"]
+url: https://github.com/dvp-coms/my-karaoke-partyHA

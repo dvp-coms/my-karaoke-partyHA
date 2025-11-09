@@ -18,11 +18,11 @@ export const castRouter = createTRPCRouter({
             "Authorization": "Bearer ${env.HA_TOKEN}"
         }})
        .then((response) => {
-          log.info("Cast Successful");
+          log.info("Cast to TV Successful");
           return response;
         })
        .catch(function (error) {
-         log.info("Error Casting. " + error.message);
+         log.info("Error Casting to TV. " + error.message);
          if (error.response + " " + error.stack) {
           return(error.message + " " + error.data + " " + error.status + " " + error.headers + " " + error.stack);
          } else if (error.request) {

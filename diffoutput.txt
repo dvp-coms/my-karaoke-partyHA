@@ -1,0 +1,374 @@
+diff --git a/config.yaml b/config.yaml
+index 5816011..7f3dce6 100644
+--- a/config.yaml
++++ b/config.yaml
+@@ -9,8 +9,8 @@ startup: application
+ host_network: true
+ homeassistant_api: true
+ hassio_api: true
+-video: true
++video: false
+ audio: false
+ ingress: true
+ ingress_port: 3000
+-map: ["share:rw"]
++url: https://github.com/dvp-coms/my-karaoke-partyHA
+\ No newline at end of file
+diff --git a/next.config.js b/next.config.js
+index daa8f48..8ce2b3f 100644
+--- a/next.config.js
++++ b/next.config.js
+@@ -32,7 +32,11 @@ const config = {
+         search: '',
+       }
+     ]
+-  }
++  },
++  allowedDevOrigins: [
++    'homeassistant.local',
++    '192.168.86.55',
++  ]
+ };
+ 
+ //export default withSerwist(config);
+diff --git a/src/app/join/join-scene.tsx b/src/app/join/join-scene.tsx
+index 88021f6..91ffa78 100644
+--- a/src/app/join/join-scene.tsx
++++ b/src/app/join/join-scene.tsx
+@@ -47,8 +47,13 @@ export default function JoinScene({ partyHash }: { partyHash?: string }) {
+     console.log(values);
+ 
+     setName(values.name);
++    const inputHash = partyHash || values.partyCode; //if partyHash is null, use user-defined code
+ 
+-    router.push(`/party/${partyHash}`);
++    if (values.name === 'Host' || values.name === 'Admin'){
++      router.push(`/player/${inputHash}`);
++    }else{
++      router.push(`/party/${inputHash}`);
++    }
+   }
+ 
+   useEffect(() => {
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 6218f84..605e4bb 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -12,14 +12,20 @@ export default async function Home() {
+       <div className="container flex flex-col items-center justify-center gap-12 px-4 py-16 ">
+         <Image
+           src={env.NEXT_PUBLIC_MY_LOGO}
+-          width={666}
+-          height={375}
++          width={300}
++          height={350}
+           alt="Karaoke Party logo"
+           priority={true}
+         />
+ 
+         <CreateParty />
+ 
++        <div>
++          <Link href="/join" className="hover:underline">
++            Join
++          </Link>
++        </div>
++
+         <div>
+           <Link href="/terms-of-service" className="hover:underline">
+             Terms of Service
+diff --git a/src/app/party/[hash]/party-scene.tsx b/src/app/party/[hash]/party-scene.tsx
+index 693873e..b79e9a2 100644
+--- a/src/app/party/[hash]/party-scene.tsx
++++ b/src/app/party/[hash]/party-scene.tsx
+@@ -9,6 +9,7 @@ import { env } from "~/env";
+ import { readLocalStorageValue, useLocalStorage } from "@mantine/hooks";
+ import { SongSearch } from "~/components/song-search";
+ import { ListMusic, Megaphone } from "lucide-react";
++import Image from "next/image";
+ import {
+   Accordion,
+   AccordionContent,
+@@ -100,6 +101,16 @@ export function PartyScene({
+   return (
+     <>
+       <div className="container mx-auto p-6 pb-16 text-center">
++        <div className="absolute top-0 right-3 z-10">
++          <Image
++            src={env.NEXT_PUBLIC_MY_LOGO}
++            priority={true}
++            className="rounded-lg hover:opacity-50"
++            width={70}
++            height={70}
++            alt="Logo"
++          />
++        </div>
+         <div>
+           <h1 className="text-outline scroll-m-20 text-3xl font-extrabold tracking-tight lg:text-4xl">
+             {party.name}
+diff --git a/src/app/player/[hash]/player-scene.tsx b/src/app/player/[hash]/player-scene.tsx
+index e4465f2..596f0b1 100644
+--- a/src/app/player/[hash]/player-scene.tsx
++++ b/src/app/player/[hash]/player-scene.tsx
+@@ -3,7 +3,7 @@
+ 
+ import { readLocalStorageValue, useFullscreen } from "@mantine/hooks";
+ import type { Party } from "@prisma/client";
+-import { ListPlus, Maximize, Minimize, SkipForward, X } from "lucide-react";
++import { ListPlus, Maximize, Minimize, SkipForward, X, ListMusic } from "lucide-react";
+ import Image from "next/image";
+ import type { Message, KaraokeParty } from "party";
+ import usePartySocket from "partysocket/react";
+@@ -106,9 +106,11 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
+     }
+   };
+ 
++  const [showFullPlaylist, setshowFullPlaylist] = useState(false);
+   const joinPartyUrl = getUrl(`/join/${party.hash}`);
+ 
+   return (
++    <div>
+     <div className="flex h-screen w-full flex-row flex-nowrap">
+       <div className="grow-0 basis-1/3 overflow-y-auto border-r border-slate-500 px-4">
+         <div className="py-4 text-center">
+@@ -124,15 +126,25 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
+       </div>
+       <div className="grow-0 basis-2/3 overflow-auto">
+         <div className="flex h-full flex-col">
+-          <div className="relative h-5/6" ref={ref}>
+-            <Button
+-              onClick={toggle}
+-              variant="ghost"
+-              size="icon"
+-              className="absolute bottom-0 right-3 z-10"
+-            >
+-              {fullscreen ? <Minimize /> : <Maximize />}
+-            </Button>
++          <div ref={ref} className="relative h-5/6 flex gap-4">
++            <div className="absolute bottom-0 right-3 z-10 flex gap-2">
++              <Button
++                onClick={() => {
++                  setshowFullPlaylist(!showFullPlaylist);
++                }}
++                variant="ghost"
++                size="icon"
++              >
++                <ListMusic style={{backgroundColor: showFullPlaylist ? '#202020' : 'transparent'}} />
++              </Button>
++              <Button
++                onClick={toggle}
++                variant="ghost"
++                size="icon"
++              >
++                {fullscreen ? <Minimize /> : <Maximize />}
++              </Button>
++            </div>
+             {currentVideo ? (
+               <Player
+                 key={currentVideo.id}
+@@ -165,18 +177,22 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
+                         className="rounded-lg hover:opacity-50"
+                         alt="Cover"
+                       />
+-
+-                      <Button
+-                        variant="link"
+-                        size="icon"
+-                        className="absolute right-0 top-0 z-10 hover:bg-gray-400"
+-                        onClick={() => {
+-                          removeSong(v.id);
+-                        }}
+-                      >
+-                        <X color="red" />
+-                      </Button>
+-
++                      <div className="absolute top-0 z-30 w-full rounded-lg opacity-100">
++                        <Button
++                          variant="link"
++                          size="icon"
++                          className="absolute right-0 top-0 z-10 hover:bg-gray-400"
++                          onClick={() => {
++                            removeSong(v.id);
++                          }}
++                        >
++                          <X color="red" />
++                        </Button>
++                        <p className="bg-black bg-opacity-30 p-2 text-xs text-white text-left">
++                          {v.singerName}
++                        </p>
++                      </div>
++                      
+                       {i === 0 && (
+                         <Button
+                           variant="ghost"
+@@ -189,13 +205,6 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
+                           <SkipForward />
+                         </Button>
+                       )}
+-                      <Button
+-                        variant="link"
+-                        size="default"
+-                        className="absolute left-0 top-0 z-10 hover:bg-gray-400"
+-                      >
+-                        <p>{v.singerName}</p>
+-                      </Button>
+                     </div>
+                   ))}
+                 </div>
+@@ -213,5 +222,13 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
+         </div>
+       </div>
+     </div>
++    {showFullPlaylist && (
++      <div>
++        {playlist.map((v, i) => (
++          <div>{v.title}</div>
++        ))}
++      </div>
++    )}
++    </div>
+   );
+ }
+diff --git a/src/components/player.tsx b/src/components/player.tsx
+index 94ea932..4027185 100644
+--- a/src/components/player.tsx
++++ b/src/components/player.tsx
+@@ -13,6 +13,8 @@ import { MicVocal, SkipForward, Youtube, Cast } from "lucide-react";
+ import { Spinner } from "./ui/ui/spinner";
+ import axios from 'axios'; //DVP add
+ import { api } from "~/trpc/react";
++import { env } from "~/env";
++import Image from "next/image";
+ 
+ type Props = {
+   joinPartyUrl: string;
+@@ -116,9 +118,19 @@ export function Player({
+     <div
+       className={cn(
+         "mx-auto flex h-full w-full flex-col items-center justify-between space-y-6 p-4 pb-1 text-center",
+-        isFullscreen && "bg-gradient"
++        isFullscreen && "bg-gradient" 
+       )}
+     >
++      <div className="absolute top-0 right-3 z-10 h-20 w-auto">
++        <Image
++          src={env.NEXT_PUBLIC_MY_LOGO}
++          priority={true}
++          className="rounded-lg hover:opacity-50"
++          width={70}
++          height={70}
++          alt="Logo"
++        />
++      </div>
+       <div>
+         <h1 className="text-outline scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
+           {decode(video.title)}
+@@ -146,14 +158,6 @@ export function Player({
+       </div>
+       <div>
+         {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+-        <Button
+-          type="button"
+-          className="w-fit self-center animate-in fade-in zoom-in"
+-          onClick={openYouTubeTab} disabled={loading}
+-        >
+-          {loading ? 'Opened Externally' : 'Open in New Window'}
+-          <Youtube className="ml-2" />
+-        </Button>
+         <div className="mt-2">
+           <Button
+             className="animate-in fade-in zoom-in"
+@@ -164,17 +168,17 @@ export function Player({
+             }}
+           >
+             <SkipForward className="mr-2 h-5 w-5" />
+-            Skip
++            Skip/Next
+           </Button>
+         </div>
+       </div>
+ 
+-      <div className="relative flex w-full basis-1/4 items-end text-center">
++      <div className="relative flex w-full basis-1/4 items-start text-center flex-wrap">
+         <QrCode url={joinPartyUrl} />
+         <a
+           href={joinPartyUrl}
+           target="_blank"
+-          className="font-mono text-xl text-white pl-4"
++          className="font-mono text-xs text-white pl-4"
+         >
+           {joinPartyUrl.split("//")[1]}
+         </a>
+diff --git a/src/components/song-search.tsx b/src/components/song-search.tsx
+index 7e524c3..c9e2743 100644
+--- a/src/components/song-search.tsx
++++ b/src/components/song-search.tsx
+@@ -48,7 +48,7 @@ export function SongSearch({ onVideoAdded, playlist }: Props) {
+             className="shadow-xl animate-in spin-in"
+             onClick={() =>
+               onVideoAdded(
+-                "WeSing",
++                "WeSing"+String(Math.floor(Math.random() * 10000)),
+                 removeBracketedContent("WeSing"),
+                 "/local_WeSing.jpg",
+               )
+diff --git a/src/server/api/routers/cast.ts b/src/server/api/routers/cast.ts
+index c6054b7..a98a5db 100644
+--- a/src/server/api/routers/cast.ts
++++ b/src/server/api/routers/cast.ts
+@@ -18,11 +18,11 @@ export const castRouter = createTRPCRouter({
+             "Authorization": "Bearer ${env.HA_TOKEN}"
+         }})
+        .then((response) => {
+-          log.info("Cast Successful");
++          log.info("Cast to TV Successful");
+           return response;
+         })
+        .catch(function (error) {
+-         log.info("Error Casting. " + error.message);
++         log.info("Error Casting to TV. " + error.message);
+          if (error.response + " " + error.stack) {
+           return(error.message + " " + error.data + " " + error.status + " " + error.headers + " " + error.stack);
+          } else if (error.request) {
+diff --git a/src/server/api/routers/party.ts b/src/server/api/routers/party.ts
+index d423590..7201df1 100644
+--- a/src/server/api/routers/party.ts
++++ b/src/server/api/routers/party.ts
+@@ -2,6 +2,7 @@ import { log } from "next-axiom";
+ import { z } from "zod";
+ import { env } from "~/env";
+ import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
++import axios from 'axios';
+ 
+ export const partyRouter = createTRPCRouter({
+   create: publicProcedure
+@@ -29,6 +30,29 @@ export const partyRouter = createTRPCRouter({
+       }
+ 
+       log.info("Party created", { party });
++      log.info("Casting Party ID to HA", { partyHash: party.hash } );
++      axios.post('http://192.168.86.55:8123/api/webhook/-HUsM1Le3QJ5UULFzllWCmlV0',
++        {"content_id": party.hash 
++        },
++        { headers: {
++            "Content-Type": "application/json",
++            "Authorization": "Bearer ${env.HA_TOKEN}"
++        }})
++       .then((response) => {
++          log.info("Cast Hash Successful");
++          return response;
++        })
++       .catch(function (error) {
++         log.info("Error Casting Hash. " + error.message);
++         if (error.response + " " + error.stack) {
++          return(error.message + " " + error.data + " " + error.status + " " + error.headers + " " + error.stack);
++         } else if (error.request) {
++          return(error.request + " " + error.stack); 
++         } else {
++          return(error.message + " " + error.stack);
++         }
++        }); 
++
+       return party;
+     }),
+ 

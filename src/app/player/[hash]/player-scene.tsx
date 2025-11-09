@@ -3,7 +3,7 @@
 
 import { readLocalStorageValue, useFullscreen } from "@mantine/hooks";
 import type { Party } from "@prisma/client";
-import { ListPlus, Maximize, Minimize, SkipForward, X } from "lucide-react";
+import { ListPlus, Maximize, Minimize, SkipForward, X, ListMusic } from "lucide-react";
 import Image from "next/image";
 import type { Message, KaraokeParty } from "party";
 import usePartySocket from "partysocket/react";
@@ -106,9 +106,11 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
     }
   };
 
+  const [showFullPlaylist, setshowFullPlaylist] = useState(false);
   const joinPartyUrl = getUrl(`/join/${party.hash}`);
 
   return (
+    <div>
     <div className="flex h-screen w-full flex-row flex-nowrap">
       <div className="grow-0 basis-1/3 overflow-y-auto border-r border-slate-500 px-4">
         <div className="py-4 text-center">
@@ -124,15 +126,25 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
       </div>
       <div className="grow-0 basis-2/3 overflow-auto">
         <div className="flex h-full flex-col">
-          <div className="relative h-5/6" ref={ref}>
-            <Button
-              onClick={toggle}
-              variant="ghost"
-              size="icon"
-              className="absolute bottom-0 right-3 z-10"
-            >
-              {fullscreen ? <Minimize /> : <Maximize />}
-            </Button>
+          <div ref={ref} className="relative h-5/6 flex gap-4">
+            <div className="absolute bottom-0 right-3 z-10 flex gap-2">
+              <Button
+                onClick={() => {
+                  setshowFullPlaylist(!showFullPlaylist);
+                }}
+                variant="ghost"
+                size="icon"
+              >
+                <ListMusic style={{backgroundColor: showFullPlaylist ? '#202020' : 'transparent'}} />
+              </Button>
+              <Button
+                onClick={toggle}
+                variant="ghost"
+                size="icon"
+              >
+                {fullscreen ? <Minimize /> : <Maximize />}
+              </Button>
+            </div>
             {currentVideo ? (
               <Player
                 key={currentVideo.id}
@@ -165,18 +177,22 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
                         className="rounded-lg hover:opacity-50"
                         alt="Cover"
                       />
-
-                      <Button
-                        variant="link"
-                        size="icon"
-                        className="absolute right-0 top-0 z-10 hover:bg-gray-400"
-                        onClick={() => {
-                          removeSong(v.id);
-                        }}
-                      >
-                        <X color="red" />
-                      </Button>
-
+                      <div className="absolute top-0 z-30 w-full rounded-lg opacity-100">
+                        <Button
+                          variant="link"
+                          size="icon"
+                          className="absolute right-0 top-0 z-10 hover:bg-gray-400"
+                          onClick={() => {
+                            removeSong(v.id);
+                          }}
+                        >
+                          <X color="red" />
+                        </Button>
+                        <p className="bg-black bg-opacity-30 p-2 text-xs text-white text-left">
+                          {v.singerName}
+                        </p>
+                      </div>
+                      
                       {i === 0 && (
                         <Button
                           variant="ghost"
@@ -189,13 +205,6 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
                           <SkipForward />
                         </Button>
                       )}
-                      <Button
-                        variant="link"
-                        size="default"
-                        className="absolute left-0 top-0 z-10 hover:bg-gray-400"
-                      >
-                        <p>{v.singerName}</p>
-                      </Button>
                     </div>
                   ))}
                 </div>
@@ -212,6 +221,14 @@ export default function PlayerScene({ party, initialPlaylist }: Props) {
           </div>
         </div>
       </div>
+    </div>
+    {showFullPlaylist && (
+      <div>
+        {playlist.map((v, i) => (
+          <div>{v.title}</div>
+        ))}
+      </div>
+    )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { env } from "~/env";
 import { readLocalStorageValue, useLocalStorage } from "@mantine/hooks";
 import { SongSearch } from "~/components/song-search";
 import { ListMusic, Megaphone } from "lucide-react";
+import Image from "next/image";
 import {
   Accordion,
   AccordionContent,
@@ -100,6 +101,16 @@ export function PartyScene({
   return (
     <>
       <div className="container mx-auto p-6 pb-16 text-center">
+        <div className="absolute top-0 right-3 z-10">
+          <Image
+            src={env.NEXT_PUBLIC_MY_LOGO}
+            priority={true}
+            className="rounded-lg hover:opacity-50"
+            width={70}
+            height={70}
+            alt="Logo"
+          />
+        </div>
         <div>
           <h1 className="text-outline scroll-m-20 text-3xl font-extrabold tracking-tight lg:text-4xl">
             {party.name}

@@ -13,6 +13,8 @@ import { MicVocal, SkipForward, Youtube, Cast } from "lucide-react";
 import { Spinner } from "./ui/ui/spinner";
 import axios from 'axios'; //DVP add
 import { api } from "~/trpc/react";
+import { env } from "~/env";
+import Image from "next/image";
 
 type Props = {
   joinPartyUrl: string;
@@ -116,9 +118,19 @@ export function Player({
     <div
       className={cn(
         "mx-auto flex h-full w-full flex-col items-center justify-between space-y-6 p-4 pb-1 text-center",
-        isFullscreen && "bg-gradient"
+        isFullscreen && "bg-gradient" 
       )}
     >
+      <div className="absolute top-0 right-3 z-10 h-20 w-auto">
+        <Image
+          src={env.NEXT_PUBLIC_MY_LOGO}
+          priority={true}
+          className="rounded-lg hover:opacity-50"
+          width={70}
+          height={70}
+          alt="Logo"
+        />
+      </div>
       <div>
         <h1 className="text-outline scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
           {decode(video.title)}
@@ -146,14 +158,6 @@ export function Player({
       </div>
       <div>
         {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-        <Button
-          type="button"
-          className="w-fit self-center animate-in fade-in zoom-in"
-          onClick={openYouTubeTab} disabled={loading}
-        >
-          {loading ? 'Opened Externally' : 'Open in New Window'}
-          <Youtube className="ml-2" />
-        </Button>
         <div className="mt-2">
           <Button
             className="animate-in fade-in zoom-in"
@@ -164,17 +168,17 @@ export function Player({
             }}
           >
             <SkipForward className="mr-2 h-5 w-5" />
-            Skip
+            Skip/Next
           </Button>
         </div>
       </div>
 
-      <div className="relative flex w-full basis-1/4 items-end text-center">
+      <div className="relative flex w-full basis-1/4 items-start text-center flex-wrap">
         <QrCode url={joinPartyUrl} />
         <a
           href={joinPartyUrl}
           target="_blank"
-          className="font-mono text-xl text-white pl-4"
+          className="font-mono text-xs text-white pl-4"
         >
           {joinPartyUrl.split("//")[1]}
         </a>

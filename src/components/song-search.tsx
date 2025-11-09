@@ -48,7 +48,7 @@ export function SongSearch({ onVideoAdded, playlist }: Props) {
             className="shadow-xl animate-in spin-in"
             onClick={() =>
               onVideoAdded(
-                "WeSing",
+                "WeSing"+String(Math.floor(Math.random() * 10000)),
                 removeBracketedContent("WeSing"),
                 "/local_WeSing.jpg",
               )
